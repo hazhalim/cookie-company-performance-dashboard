@@ -1,0 +1,38 @@
+table 'Country Populations'
+	lineageTag: 9fd1c48b-d7e0-4e64-b4e1-159f6f386341
+
+	column Country
+		dataType: string
+		lineageTag: 6c7453a9-a1f2-4c77-b293-3a4769b118c8
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Population
+		dataType: int64
+		formatString: 0
+		lineageTag: 38f8c89e-61fb-42b5-a1a3-b1fed4ffc03b
+		summarizeBy: none
+		sourceColumn: Population
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Country Populations' = m
+		mode: import
+		source =
+				let
+				    Source = Web.BrowserContents("https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population"),
+				    #"Extracted Table From Html" = Html.Table(Source, {{"Column1", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(1)"}, {"Column2", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(2)"}, {"Column3", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(3)"}, {"Column4", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(4)"}, {"Column5", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(5)"}, {"Column6", "TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR > :nth-child(6)"}}, [RowSelector="TABLE.wikitable.sortable.mw-datatable.sort-under.static-row-numbers.sticky-header.col1left.col5left > * > TR"]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Extracted Table From Html", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Location", type text}, {"Population", Int64.Type}, {"% ofworld", Percentage.Type}, {"Date", type text}, {"Source (official or fromthe United Nations)", type text}, {"Notes", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"% ofworld", "Date", "Source (official or fromthe United Nations)", "Notes"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Location", "Country"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([Country] = "Canada" or [Country] = "France" or [Country] = "Germany" or [Country] = "Mexico" or [Country] = "United States"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,9 @@
+relationship ac671526-588e-49b6-a9ac-238f48b7aa10
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Cookie Sales'.Date
+	toColumn: LocalDateTable_1176fc60-4951-47a7-9b55-246b5652e2a4.Date
+
+relationship AutoDetected_a9878254-84ad-40fe-bb4a-eb4ccdac0976
+	fromColumn: 'Cookie Sales'.Country
+	toColumn: 'Country Populations'.Country
+

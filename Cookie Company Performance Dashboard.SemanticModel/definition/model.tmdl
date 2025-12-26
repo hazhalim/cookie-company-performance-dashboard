@@ -1,0 +1,22 @@
+model Model
+	culture: en-MY
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-MY
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Cookie Sales","Country Populations"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Cookie Sales'
+ref table DateTableTemplate_62cf88c0-bcdb-49a8-91a4-238aea7377c8
+ref table LocalDateTable_1176fc60-4951-47a7-9b55-246b5652e2a4
+ref table 'Country Populations'
+
+ref cultureInfo en-MY
+

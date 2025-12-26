@@ -1,0 +1,182 @@
+table 'Cookie Sales'
+	lineageTag: 3f78ddf7-67c0-4fd7-9eef-df929eafe379
+
+	measure 'Profit per Thousand Citizens' =
+			
+			VAR TotalProfit = SUM('Cookie Sales'[Profit])
+			VAR CountryPopulation = AVERAGE('Cookie Sales'[Country Populations.Population])
+			RETURN
+			DIVIDE(TotalProfit, CountryPopulation) * 1000
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 60a737be-21c8-4373-94e6-c39835804d38
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Country
+		dataType: string
+		lineageTag: 9162da17-2c49-4799-82dc-6bfbdb8c6c39
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: 1abbb45e-5d38-4dbd-ab9b-7db1dfb0b722
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units Sold'
+		dataType: int64
+		formatString: 0
+		lineageTag: 050fcff0-25d3-4b90-a582-2d303aebf1ef
+		summarizeBy: sum
+		sourceColumn: Units Sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Revenue per Cookie'
+		dataType: double
+		lineageTag: 8723e891-f3f0-4c40-88f2-1e27feb51ce6
+		summarizeBy: sum
+		sourceColumn: Revenue per Cookie
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Cost per Cookie'
+		dataType: double
+		lineageTag: 7dde4c4b-819c-4c8b-bec1-54ed91e2e2ad
+		summarizeBy: sum
+		sourceColumn: Cost per Cookie
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Revenue
+		dataType: double
+		lineageTag: 46fe09bb-a8e0-475b-85e8-57422d259f69
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Cost
+		dataType: double
+		lineageTag: 382ba8c5-9dda-4ceb-93b4-1ffd8c8e8cbb
+		summarizeBy: sum
+		sourceColumn: Cost
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Profit
+		dataType: double
+		lineageTag: 5f9676e0-8425-45c4-aa70-23a4a8606c94
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e9e21c3d-965b-459d-a043-4c1eeb7c1854
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: ac671526-588e-49b6-a9ac-238f48b7aa10
+			defaultHierarchy: LocalDateTable_1176fc60-4951-47a7-9b55-246b5652e2a4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 837a248f-a08b-4c58-bb26-4061c8f63aa2
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 7ef5011d-4b66-4725-8ce0-bf69bcb873f9
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b880a68b-194e-49a5-831c-b408803f2c74
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country Populations.Population'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a0433f6-0a12-463c-9aff-c35c2e2f0975
+		summarizeBy: sum
+		sourceColumn: Country Populations.Population
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Cookie Sales' = m
+		mode: import
+		source =
+				let
+				    Source = SharePoint.Files("https://365umedumy.sharepoint.com/sites/wie3010tutorial7", [ApiVersion = 15]),
+				    #"Kevin Cookies xlsx_https://365umedumy sharepoint com/sites/wie3010tutorial7/Shared Documents/" = Source{[Name="Kevin Cookies.xlsx",#"Folder Path"="https://365umedumy.sharepoint.com/sites/wie3010tutorial7/Shared Documents/"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Kevin Cookies xlsx_https://365umedumy sharepoint com/sites/wie3010tutorial7/Shared Documents/"),
+				    Sheet1_Sheet = #"Imported Excel Workbook"{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Country", type text}, {"Product", type text}, {"Units Sold", type number}, {"Revenue per cookie", type text}, {"Cost per cookie", type text}, {"Revenue", type text}, {"Cost", type text}, {"Profit", type text}, {"Date", type date}, {"Month Number", Int64.Type}, {"Month Name", type text}, {"Year", Int64.Type}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Changed Type",{{"Units Sold", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Month Name", "Month"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"Country"}, #"Country Populations", {"Country"}, "Country Populations", JoinKind.LeftOuter),
+				    #"Expanded Country Populations" = Table.ExpandTableColumn(#"Merged Queries", "Country Populations", {"Population"}, {"Country Populations.Population"}),
+				    #"Extracted Text After Delimiter" = Table.TransformColumns(#"Expanded Country Populations", {{"Revenue per cookie", each Text.AfterDelimiter(_, "$"), type text}}),
+				    #"Extracted Text After Delimiter1" = Table.TransformColumns(#"Extracted Text After Delimiter", {{"Cost per cookie", each Text.AfterDelimiter(_, "$"), type text}}),
+				    #"Extracted Text After Delimiter2" = Table.TransformColumns(#"Extracted Text After Delimiter1", {{"Revenue", each Text.AfterDelimiter(_, "$"), type text}}),
+				    #"Extracted Text After Delimiter3" = Table.TransformColumns(#"Extracted Text After Delimiter2", {{"Cost", each Text.AfterDelimiter(_, "$"), type text}}),
+				    #"Extracted Text After Delimiter4" = Table.TransformColumns(#"Extracted Text After Delimiter3", {{"Profit", each Text.AfterDelimiter(_, "$"), type text}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Extracted Text After Delimiter4",{{"Revenue per cookie", "Revenue per Cookie"}, {"Cost per cookie", "Cost per Cookie"}}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(Table.TransformColumnTypes(#"Renamed Columns1", {{"Date", type text}}, "en-MY"), "Date", Splitter.SplitTextByDelimiter("/", QuoteStyle.None), {"Date.1", "Date.2", "Date.3"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Date.1", Int64.Type}, {"Date.2", Int64.Type}, {"Date.3", Int64.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type2",{"Country", "Product", "Units Sold", "Revenue per Cookie", "Cost per Cookie", "Revenue", "Cost", "Profit", "Date.2", "Date.1", "Date.3", "Month Number", "Month", "Year", "Country Populations.Population"}),
+				    #"Merged Columns" = Table.CombineColumns(Table.TransformColumnTypes(#"Reordered Columns", {{"Date.2", type text}, {"Date.1", type text}, {"Date.3", type text}}, "en-MY"),{"Date.2", "Date.1", "Date.3"},Combiner.CombineTextByDelimiter("/", QuoteStyle.None),"Date"),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Merged Columns",{{"Date", type date}})
+				in
+				    #"Changed Type3"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
